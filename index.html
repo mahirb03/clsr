@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clsr — question cards</title>
+<meta name="description" content="Question cards that get you closer. Packs for strangers, friends, couples, date night, family and late nights.">
+<meta name="theme-color" content="#0f4744">
+<link rel="icon" type="image/svg+xml" href="/icons/mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="clsr">
+<meta property="og:title" content="clsr">
+<meta property="og:description" content="Question cards that get you closer.">
+<meta property="og:image" content="/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: warm, unhurried, a little intimate; the questions do the talking
+IDEA: a card deck on a felt table, one card face-up, the rest stacked behind
+PICTURE: the big card itself; sideways on a phone it becomes the whole screen
+COLOUR and TYPE: deep teal felt, off-white cards, coral accent for wildcards; DM Serif Display + Inter
+LAYOUT: title, pack chips, level tabs, big card, controls, then how-to and your own cards
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#0f4744,#0a2726);--felt2:light-dark(#135551,#0e3331);
+--card:light-dark(#fbf8f2,#f3efe6);--cardink:#1c2321;--ink:#eef5f3;--mute:light-dark(#b9d4cf,#93b3ae);
+--accent:#ff7a59;--line:rgba(255,255,255,.16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 20%,var(--felt2),var(--bg));background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) max(5vw,16px) 60px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:400 clamp(32px,6vw,44px)/1.05 "DM Serif Display",Georgia,serif;margin:0;display:flex;align-items:center;gap:12px}
+.logo{width:1.05em;height:1.05em;flex:none}
+header p{margin:0;color:var(--mute);font-size:15px}
+.packs{display:flex;gap:8px;overflow-x:auto;margin:22px -4px 0;padding:4px;scrollbar-width:none}
+.packs::-webkit-scrollbar{display:none}
+.pack{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.pack[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#2a120b}
+.packBlurb{color:var(--mute);font-size:14px;margin:10px 0 0}
+.tabs{display:flex;gap:8px;margin:16px 0 18px;flex-wrap:wrap}
+.tab{flex:1 1 0;min-height:52px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;font:500 15px Inter,sans-serif;cursor:pointer;padding:8px 10px;text-align:left}
+.tab small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.tab[aria-selected=true]{background:var(--card);color:var(--cardink);border-color:var(--card)}
+.tab[aria-selected=true] small{color:#5b6763}
+.tab:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stage{position:relative;margin:8px auto 0;width:min(100%,520px);aspect-ratio:5/6.4}
+.stack{position:absolute;inset:0;border-radius:22px;background:var(--card);opacity:.18;transform:translate(10px,10px) rotate(2deg)}
+.stack.b{opacity:.1;transform:translate(18px,18px) rotate(4deg)}
+.card{position:absolute;inset:0;border:0;padding:clamp(22px,5vw,38px);border-radius:22px;background:var(--card);color:var(--cardink);box-shadow:0 24px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:space-between;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
+.card.in{animation:slide .32s cubic-bezier(.2,.7,.2,1)}
+.card.back{animation:slideB .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes slide{from{opacity:0;transform:translateX(28px) rotate(1deg)}}
+@keyframes slideB{from{opacity:0;transform:translateX(-28px) rotate(-1deg)}}
+.card .top{display:flex;justify-content:space-between;gap:10px;color:#5b6763;font-size:13px;font-weight:500}
+.card .q{font:400 clamp(24px,5.2vw,34px)/1.2 "DM Serif Display",serif;text-wrap:balance;margin:0}
+.card .bot{color:#5b6763;font-size:13px}
+.card.wild{background:var(--accent);color:#2a120b}
+.card.wild .top,.card.wild .bot{color:#5a2a1c}
+.empty .q{font-size:22px}
+.ctrls{display:flex;gap:10px;justify-content:center;margin:26px 0 6px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.btn.main{background:var(--card);color:var(--cardink);border-color:var(--card);padding:0 28px}
+.btn:disabled{opacity:.4;cursor:default}
+.meta{text-align:center;color:var(--mute);font-size:14px;margin:6px 0 0}
+.bar{height:4px;background:var(--line);border-radius:4px;margin:10px auto 0;width:min(100%,520px);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--card);width:0;transition:width .3s}
+.tip{text-align:center;color:var(--mute);font-size:13px;margin:4px 0 0}
+section{margin-top:44px;border-top:1px solid var(--line);padding-top:24px}
+h2{font:400 26px/1.1 "DM Serif Display",serif;margin:0 0 6px}
+section p{color:var(--mute);margin:0 0 14px;max-width:62ch}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1 1 260px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
+textarea{flex:1 1 100%;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);font:16px/1.5 Inter,sans-serif;padding:12px 14px;resize:vertical}
+select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);font:15px Inter,sans-serif;padding:0 10px}
+ul.mine{list-style:none;padding:0;margin:14px 0 0;max-height:420px;overflow:auto}
+ul.mine li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+ul.mine li span small{color:var(--mute);display:block;font-size:13px}
+ul.mine button{min-height:40px;padding:0 14px;font-size:14px;flex:none}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:8px}
+.how div{font-size:15px;color:var(--mute)}.how b{color:var(--ink);display:block;font-weight:600}
+
+/* Sideways phone: just the card, edge to edge */
+@media (orientation:landscape) and (max-height:520px){
+  body{background:var(--card);overflow:hidden}
+  .wrap{padding:0;max-width:none}
+  header,.packs,.packBlurb,.tabs,.ctrls,.meta,.bar,.tip,section,.stack{display:none}
+  .stage{position:fixed;inset:0;width:auto;aspect-ratio:auto;margin:0}
+  .card{border-radius:0;box-shadow:none;padding:max(22px,env(safe-area-inset-top)) max(48px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(48px,env(safe-area-inset-left))}
+  .card .q{font-size:clamp(34px,11vh,68px);line-height:1.15;max-width:32ch;margin:0 auto;text-align:center}
+  .card .q.long{font-size:clamp(28px,8vh,50px)}
+  .card .top,.card .bot{font-size:14px;opacity:.7}
+  .card .bot{text-align:center}
+}
+/* Wildcard: the whole screen goes orange */
+html:has(body.wild){background:#e0603e}
+body{transition:background-color .3s}
+body.wild{background:#e0603e}
+body.wild .stack{background:#ffb39c;opacity:.35}
+body.wild .stack.b{opacity:.2}
+body.wild .card{box-shadow:0 24px 50px rgba(90,20,0,.35)}
+body.wild .pack[aria-pressed=true]{background:var(--card);border-color:var(--card);color:var(--cardink)}
+body.wild .tip,body.wild .meta,body.wild .packBlurb{color:#ffe3d9}
+@media (orientation:landscape) and (max-height:520px){
+  html:has(body.wild),body.wild{background:var(--accent)}
+}
+@media(prefers-reduced-motion:reduce){.card.in,.card.back{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="116" fill="#0f4744"/>
+  <g transform="rotate(-11 256 268)">
+    <rect x="132" y="104" width="232" height="300" rx="34" fill="#ff7a59"/>
+  </g>
+  <g transform="rotate(7 256 268)">
+    <rect x="148" y="118" width="232" height="300" rx="34" fill="#fbf8f2"/>
+    <circle cx="238" cy="268" r="56" fill="none" stroke="#1c2321" stroke-width="16"/>
+    <circle cx="290" cy="268" r="56" fill="none" stroke="#ff7a59" stroke-width="16"/>
+  </g>
+</svg>clsr</h1>
+    <p>Question cards for two or more people</p>
+  </header>
+
+  <div class="packs" id="packs" aria-label="Packs"></div>
+  <p class="packBlurb" id="packBlurb"></p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <div class="stage">
+    <div class="stack b"></div><div class="stack"></div>
+    <button class="card" id="card" aria-live="polite">
+      <div class="top"><span id="fLvl"></span><span id="fNum"></span></div>
+      <p class="q" id="q"></p>
+      <div class="bot" id="fNote"></div>
+    </button>
+  </div>
+
+  <div class="bar"><i id="prog"></i></div>
+  <div class="ctrls">
+    <button class="btn" id="prev">Back</button>
+    <button class="btn main" id="next">Next card</button>
+    <button class="btn" id="shuf">Shuffle</button>
+    <button class="btn" id="fs">Full screen</button>
+  </div>
+  <p class="meta" id="meta"></p>
+  <p class="tip">Tap the card for the next one, or its left edge to go back. Turn your phone sideways for a clean full-screen view.</p>
+
+  <section>
+    <h2>How to play</h2>
+    <div class="how">
+      <div><b>Pick a pack</b>Choose the one that fits who you're with: new people, friends, a partner, a date night, family or a late-night group.</div>
+      <div><b>Take turns</b>Read the card out and the other person answers. Swap each card.</div>
+      <div><b>Go in order</b>Start at Surface, then Deeper, then Honest, once it feels right.</div>
+      <div><b>Wildcards and skips</b>Coral cards are small actions. Anyone can pass on any card.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>My cards</h2>
+    <p>Your own questions live in the "My cards" pack, sorted into the three levels. They're saved in this browser only.</p>
+    <form id="add">
+      <input type="text" id="newQ" placeholder="Type a question" maxlength="200" aria-label="New question">
+      <select id="newL" aria-label="Level"></select>
+      <button class="btn main" type="submit">Add card</button>
+    </form>
+    <h2 style="margin-top:28px;font-size:22px">Paste a list</h2>
+    <p>One question per line. Repeated lines are skipped.</p>
+    <form id="bulk">
+      <textarea id="bulkT" rows="6" aria-label="Questions, one per line" placeholder="One question per line"></textarea>
+      <select id="bulkL" aria-label="Level for pasted questions"></select>
+      <button class="btn main" type="submit">Add all</button>
+      <button class="btn" type="button" id="clearMine">Remove all my cards</button>
+    </form>
+    <p id="bulkMsg" style="margin-top:10px" aria-live="polite"></p>
+    <ul class="mine" id="mine"></ul>
+  </section>
+</div>
+
+<script>
+{
+const LV=[{id:'surface',name:'Surface'},{id:'deeper',name:'Deeper'},{id:'honest',name:'Honest'}];
+const PACKS=[
+ {id:'classic',name:'Strangers',blurb:'For people who’ve just met or barely know each other.',
+  subs:['First impressions','Who we are','About us, here'],
+  notes:['Guess first, then they tell you if you’re right.','There’s no right answer. Ask follow-ups.','Answer about the person in front of you.'],
+  q:[[
+  'What do you think I do for work, just from looking at me?',
+  'Do I seem like I’d be up at sunrise or still awake at 3am?',
+  'What kind of music do you think I put on when I’m alone?',
+  'Guess what I was like at fifteen.',
+  'What do you think my go-to order is at a café?',
+  'Do I seem like someone who replies to texts fast or slow?',
+  'Which city do you picture me living in, if not this one?',
+  'What do you think I’d spend a surprise bonus on?',
+  'Am I the planner of my group or the one who shows up late?',
+  'What’s a hobby you’d guess I have?',
+  'Do you think I have siblings? Older or younger?',
+  'Guess the last thing I binge-watched.',
+  'Would I be the one cooking or ordering in?',
+  'What’s one thing about me you noticed in the first minute?',
+  'Do I seem like I’d cry at a film? Which kind?',
+  'What do you think I was doing at 11pm last night?',
+  'Would I rather have a pet that’s needy or one that ignores me?',
+  'What would you guess is my comfort food?',
+  'What age do you think I feel on the inside?',
+  'Do I seem like someone who keeps old messages or deletes everything?',
+  'What do you think I’m secretly good at?',
+  'Which song do you think I know every word to?',
+  'At a party, am I in the middle of the room, the kitchen, or leaving early?',
+  'Do I seem like someone who’s changed a lot in the last five years?'
+ ],[
+  'What’s something you believed as a kid that you still half-believe?',
+  'When did you last feel properly proud of yourself?',
+  'What does a really good day look like for you, start to finish?',
+  'What’s a compliment you got years ago that you still think about?',
+  'Who do you call first when something big happens?',
+  'What are you learning about yourself this year?',
+  'What’s something small that instantly ruins your mood?',
+  'What do people usually get wrong about you?',
+  'What’s a decision that changed the direction of your life?',
+  'What do you miss about the person you were five years ago?',
+  'Where do you feel most like yourself?',
+  'What’s a fear you’ve grown out of?',
+  'Which of your friends knows you best, and how?',
+  'What do you do when you need to reset?',
+  'What did your family teach you without meaning to?',
+  'What would you do with a year off and no money worries?',
+  'What do you find yourself defending, even when no one asked?',
+  'What kind of person do you want to be at 60?',
+  'When do you feel most underestimated?',
+  'What are you quietly working on that few people know about?',
+  'What does being looked after mean to you?',
+  'What’s one thing you wish you were braver about?'
+ ],[
+  'What’s something about me you appreciate but haven’t said?',
+  'How has your impression of me changed since we started?',
+  'What advice would you give me, based only on tonight?',
+  'What do you think I’m still figuring out?',
+  'What do you think I’m hard on myself about?',
+  'What part of me do you think I don’t show many people?',
+  'What would you want me to remember about this conversation?',
+  'Is there anything you’ve wanted to ask me but haven’t?',
+  'What do you hope for me over the next year?',
+  'What’s a quality of mine you’d like to borrow?',
+  'What did you think of me when we first sat down, honestly?',
+  'Where do you think we’re alike, and where are we really different?',
+  'What do you think I’m proud of but too shy to mention?',
+  'Finish this: “Before tonight I wouldn’t have guessed that you…”'
+ ]]},
+ {id:'friends',name:'Friends',blurb:'For friends who think they already know everything.',
+  subs:['Inside jokes','Real talk','Us'],
+  notes:['Answer fast. First thing that comes to mind.','Take your time with this one.','Answer about this friendship.'],
+  q:[[
+  'Which of our friends would survive longest in a zombie film?',
+  'What’s my most predictable habit?',
+  'What would my order be at a restaurant I’ve never been to?',
+  'What’s the most “me” thing I’ve ever done?',
+  'Which trip or night out do you think about the most?',
+  'What would my villain origin story be?',
+  'What song do you instantly connect to me?',
+  'What’s a phrase I say way too often?',
+  'If I had a talk show, what would it be called?',
+  'What’s the worst idea I’ve talked you into?',
+  'What job would I be terrible at?',
+  'Who in the group is secretly the most dramatic?',
+  'What would I bring to a desert island, honestly?',
+  'What did you think I was like before we became friends?'
+ ],[
+  'What’s something you’ve been going through that you haven’t really talked about?',
+  'Which friendship ending hurt you the most?',
+  'What do you need more of from your friends right now?',
+  'What’s a dream you’ve quietly given up on?',
+  'When do you feel lonely, even around people?',
+  'What are you most worried about for the next few years?',
+  'What’s something you’re proud of that you downplay?',
+  'Who outside this room has shaped you the most?',
+  'What would you do differently if no one was watching?',
+  'What’s a belief you’ve completely changed in the last few years?',
+  'How do you know when you’re not okay?',
+  'What do you wish people asked you about more?'
+ ],[
+  'When did you know we’d be close friends?',
+  'What’s one time I really showed up for you?',
+  'Is there a time I let you down that you never mentioned?',
+  'What do I do that makes you feel understood?',
+  'What’s something you’d want me to tell you, even if it’s hard?',
+  'How have we each changed since we met?',
+  'What would you miss most if I moved away?',
+  'What should we do together this year that we keep putting off?',
+  'What do you think I don’t see about myself?',
+  'How can I be a better friend to you?',
+  'What do you hope we’re still doing together in 20 years?'
+ ]]},
+ {id:'couples',name:'Couples',blurb:'For partners, new or long-term.',
+  subs:['Light and fun','Getting deeper','Us two'],
+  notes:['Keep it playful.','Listen more than you talk.','Answer about the two of you.'],
+  q:[[
+  'What did you notice first about me?',
+  'What’s my most annoying cute habit?',
+  'What’s our most ridiculous argument so far?',
+  'What would our couple name be?',
+  'What would I be famous for?',
+  'What’s a small thing I do that you secretly love?',
+  'Which of my friends do you like the most?',
+  'What would our dream holiday look like, day one to the last?',
+  'What’s a food I’ve ruined for you forever?',
+  'Which song should be ours, if it isn’t already?',
+  'What would I be like as an old person?',
+  'Who’s the better driver, and be honest?'
+ ],[
+  'What did love look like in the house you grew up in?',
+  'What do you need when you’ve had a bad day?',
+  'What’s something you were scared to tell me early on?',
+  'What does a good weekend look like for you?',
+  'How do you like to make up after a fight?',
+  'What’s a past relationship lesson you still carry?',
+  'What’s one thing you want to get better at this year?',
+  'When do you feel most attractive?',
+  'What part of your life do you want to share with me more?',
+  'What makes you feel respected?',
+  'What do you think about when you can’t sleep?'
+ ],[
+  'When did you first feel sure about us?',
+  'What’s a moment with me you replay in your head?',
+  'What’s something I do that makes you feel safe?',
+  'What’s one thing we could do better as a couple?',
+  'What’s something you want us to try together?',
+  'Where do you see us in five years, in one honest sentence?',
+  'What’s a way I’ve helped you grow?',
+  'What do you want more of from me, without guilt?',
+  'What’s something you’ve been meaning to thank me for?',
+  'What would you want to remember about this year together?',
+  'Finish this: “I fall for you again when…”'
+ ]]},
+ {id:'date',name:'Date night',courses:true,blurb:'For a night out together, new or long-term. Three courses, one card at a time.',
+  subs:['Appetiser','Main course','Dessert'],
+  notes:['Light and flirty. Keep it moving.','Slow down. Put the phones away.','Sweet stuff. Take your time.'],
+  wild:[
+   'Order something for each other, no questions asked.',
+   'Swap phones and each pick a song for the walk or drive home.',
+   'Take one photo together right now, then delete it only if you both agree.',
+   'Describe your perfect version of tonight. Then make one part of it happen.',
+   'Each of you gives a toast to the other, under 30 seconds.',
+   'Plan your next date out loud: where, when, and what you’ll wear.',
+   'Tell each other one thing you noticed about how the other looks tonight.',
+   'Share a bite of whatever’s on your plate and rate it out of ten.'
+  ],
+  q:[[
+  'If tonight were a film, what genre would it be?',
+  'What’s your idea of a perfect first date, honestly?',
+  'What would you order for me if I left the table?',
+  'What’s the most romantic thing you’ve seen in a film that you’d actually want?',
+  'What’s a date idea you think is overrated?',
+  'Where in the world would you most want to take me for dinner?',
+  'What did you almost wear tonight?',
+  'What’s the best meal you’ve ever had, and who were you with?',
+  'What’s your go-to move when you’re trying to impress someone?',
+  'Would you rather a fancy dinner or street food and a long walk?',
+  'What’s something you’ve never done on a date but want to?',
+  'What song would you play if this table had a jukebox?'
+ ],[
+  'What makes you feel most wanted?',
+  'What’s something you’re looking forward to that you haven’t told me about?',
+  'What’s one thing you’d love to learn together?',
+  'What did you think the first time we went out?',
+  'What’s a small gesture that means a lot to you?',
+  'What’s something about your past you’d like me to understand better?',
+  'When do you feel most relaxed around me?',
+  'What’s a dream you have that feels a little silly to say out loud?',
+  'How do you like to be cheered up?',
+  'What’s a habit of mine you’ve started picking up?',
+  'What adventure should we have before the year ends?'
+ ],[
+  'What’s your favourite memory of us so far?',
+  'What’s one thing I did recently that made you smile?',
+  'What do you like most about who you are when you’re with me?',
+  'What’s a moment tonight you want to remember?',
+  'What’s something you’d never want to change about us?',
+  'If you wrote me a note to open in a year, what would the first line say?',
+  'What are you most grateful for about me right now?',
+  'What’s one promise you’d like to make for our next date?',
+  'Finish this: “Tonight I realised…”'
+ ]]},
+ {id:'family',name:'Family',blurb:'For parents, siblings, grandparents and cousins.',
+  subs:['Stories','Growing up','Between us'],
+  notes:['Tell it like a story.','There’s no wrong memory.','Answer about each other.'],
+  q:[[
+  'What’s the funniest family story we keep retelling?',
+  'What was your favourite meal growing up?',
+  'What were you like at my age?',
+  'What’s the best trip our family ever took?',
+  'What’s a family tradition you never want to lose?',
+  'Who in the family is most like you?',
+  'What’s the most trouble you ever got into as a kid?',
+  'What music was always playing at home?',
+  'What’s a family recipe that should be written down?',
+  'What did you want to be when you grew up?',
+  'Which relative do you have the best stories about?'
+ ],[
+  'What’s something you wish you’d known at twenty?',
+  'What was the hardest year for our family, from where you stood?',
+  'What did your parents get right?',
+  'What’s something you’ve forgiven that took a long time?',
+  'What are you most proud of in your life so far?',
+  'What’s a risk you’re glad you took?',
+  'What do you worry about that you don’t say out loud?',
+  'How did you meet your closest friend?',
+  'What would you tell your younger self about family?',
+  'What’s a value you hope gets passed down?'
+ ],[
+  'What’s a memory of me you hold onto?',
+  'How have you seen me change over the years?',
+  'What’s something you’ve never told me about yourself?',
+  'What do you admire about me that you haven’t said?',
+  'Is there something you’d like us to talk about more?',
+  'What do you hope I remember about you?',
+  'What’s one thing we could do together more often?',
+  'What made you proudest of me?',
+  'What do you wish we did differently as a family?',
+  'Finish this: “I’m grateful you’re my…”'
+ ]]},
+ {id:'late',name:'Late night',blurb:'For a group, a drink or two in. Lighter, louder, still honest.',
+  subs:['Warm up','Spicy-ish','Confessions'],
+  notes:['Everyone answers, quick round.','Pass if you want. No judgement.','What’s said here stays here.'],
+  q:[[
+  'What’s your most unpopular food opinion?',
+  'What’s the most embarrassing thing on your camera roll you’d actually show?',
+  'Which app do you open without thinking?',
+  'What’s your go-to karaoke song?',
+  'What’s the worst haircut you’ve ever had?',
+  'Who here would win a dance-off?',
+  'What’s the most money you’ve wasted on something silly?',
+  'What would your walk-out song be?',
+  'What’s a trend you fully fell for?',
+  'Who here would be the first to get lost on a trip?',
+  'What’s your guilty-pleasure show?'
+ ],[
+  'What’s the pettiest thing you’ve ever done?',
+  'Who was your most embarrassing crush?',
+  'What’s a lie you told that got way out of hand?',
+  'What’s the worst date you’ve been on?',
+  'What’s a text you regret sending?',
+  'What’s the most rebellious thing you did as a teen?',
+  'Who here would you call for help hiding a surprise party?',
+  'What’s a red flag you’ve ignored before?',
+  'What’s the boldest thing you’ve done to impress someone?',
+  'What’s something you pretend to like?'
+ ],[
+  'What’s something you’ve never said out loud to this group?',
+  'Who here do you trust with anything?',
+  'What’s the best night you’ve had with these people?',
+  'What are you hiding behind a joke lately?',
+  'What do you think this group gets wrong about you?',
+  'What’s a hard thing you went through that made you who you are?',
+  'What would you change about your life if you woke up brave tomorrow?',
+  'Who here has changed your mind about something?',
+  'Finish this: “The thing I never get to say is…”'
+ ]]}
+];
+const WILD=[
+ 'Both of you share the last photo you took that you actually like.',
+ 'Say three words that describe the other person. No thinking time.',
+ 'Swap seats for the next three cards.',
+ 'Each of you hums a song that reminds you of a good year. The other guesses it.',
+ 'Tell the other person one thing you’re looking forward to this month.',
+ 'Hold eye contact for 20 seconds. Laughing is allowed.',
+ 'Pick the next question for the other person, from any pack.',
+ 'Write a one-line note to each other. Read it later, not now.',
+ 'Tell a story you always tell at dinners, in under a minute.',
+ 'Name one thing you’d thank the other person for today.'
+];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mine=store.get('closer-mine',[]);
+const save=()=>store.set('closer-mine',mine);
+const MY={id:'mine',name:'My cards',blurb:'Questions you’ve added or pasted in. Add them at the bottom of the page.',subs:['Your Surface','Your Deeper','Your Honest'],notes:['','',''],q:[[],[],[]]};
+const allPacks=()=>{MY.q=LV.map(L=>mine.filter(m=>m.l===L.id).map(m=>m.t));return PACKS.concat(MY)};
+let pack=store.get('closer-pack','classic'),lvl=0,deck=[],pos=0;
+const P=()=>allPacks().find(p=>p.id===pack)||PACKS[0];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function build(){
+  const p=P();
+  const qs=shuffle(p.q[lvl].map(t=>({t,w:false})));
+  if(p.id!=='mine'&&qs.length){
+    shuffle((p.wild||WILD).slice()).slice(0,3).forEach((t,i)=>qs.splice(Math.min(qs.length,Math.floor((i+1)*qs.length/4)),0,{t,w:true}));
+  }
+  deck=qs;pos=0;renderChrome();render('in');
+}
+function renderChrome(){
+  const ps=allPacks(),p=P();
+  $('packs').innerHTML=ps.map(x=>'<button class="pack" data-id="'+x.id+'" aria-pressed="'+(x.id===p.id)+'">'+x.name+(x.id==='mine'?' ('+mine.length+')':'')+'</button>').join('');
+  $('packBlurb').textContent=p.blurb;
+  $('tabs').innerHTML=LV.map((L,i)=>'<button class="tab" role="tab" data-i="'+i+'" aria-selected="'+(i===lvl)+'"'+(p.q[i].length?'':' disabled')+'>'+L.name+'<small>'+p.subs[i]+'</small></button>').join('');
+}
+function render(anim){
+  const p=P(),c=deck[pos],card=$('card');
+  if(!c){
+    card.classList.remove('wild');document.body.classList.remove('wild');card.classList.add('empty');
+    $('fLvl').textContent=p.name+' · '+LV[lvl].name;$('fNum').textContent='';
+    $('q').textContent=p.id==='mine'?'No cards here yet. Add or paste some at the bottom of the page.':'No cards in this level.';
+    $('fNote').textContent='';$('prog').style.width='0';$('meta').textContent='';
+    $('prev').disabled=$('next').disabled=true;return;
+  }
+  $('next').disabled=false;card.classList.remove('empty');
+  const ln=p.courses?p.subs[lvl]:LV[lvl].name;
+  $('fLvl').textContent=c.w?'Wildcard':p.name+' · '+ln;
+  $('fNum').textContent=(pos+1)+' / '+deck.length;
+  $('q').textContent=c.t;$('q').classList.toggle('long',c.t.length>110);
+  $('fNote').textContent=c.w?'Do it, then go to the next card.':p.notes[lvl];
+  card.classList.toggle('wild',c.w);document.body.classList.toggle('wild',c.w);
+  card.setAttribute('aria-label',c.t+'. Tap for next card.');
+  $('prev').disabled=pos===0;
+  const last=pos===deck.length-1,more=nextLevel()>=0;
+  $('next').textContent=last?(more?'Next level':'Start again'):'Next card';
+  $('prog').style.width=((pos+1)/deck.length*100)+'%';
+  $('meta').textContent=p.name+' · '+ln+' · '+(deck.length-pos-1)+' cards left';
+  if(anim){card.classList.remove('in','back');void card.offsetWidth;card.classList.add(anim)}
+}
+function nextLevel(){const p=P();for(let i=lvl+1;i<3;i++)if(p.q[i].length)return i;return -1}
+function next(){
+  if(!deck.length)return;
+  if(pos<deck.length-1){pos++;render('in')}
+  else{const n=nextLevel();lvl=n>=0?n:LV.findIndex((_,i)=>P().q[i].length);if(lvl<0)lvl=0;build()}
+}
+function prev(){if(pos>0){pos--;render('back')}}
+function setPack(id){pack=id;store.set('closer-pack',id);const p=P();lvl=Math.max(0,LV.findIndex((_,i)=>p.q[i].length));build()}
+
+$('packs').addEventListener('click',e=>{const b=e.target.closest('.pack');if(b)setPack(b.dataset.id)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b&&!b.disabled){lvl=+b.dataset.i;build()}});
+$('card').addEventListener('click',e=>{const r=$('card').getBoundingClientRect();if(e.clientX&&e.clientX<r.left+r.width*0.28)prev();else next()});
+$('next').addEventListener('click',next);
+$('prev').addEventListener('click',prev);
+$('shuf').addEventListener('click',build);
+$('fs').addEventListener('click',()=>{
+  const d=document,el=d.documentElement;
+  try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=(el.requestFullscreen||el.webkitRequestFullscreen);if(r){const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}}}catch(err){}
+});
+let sx=null,sy=null;
+$('card').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('card').addEventListener('touchend',e=>{
+  if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){e.preventDefault();dx<0?next():prev()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,textarea'))return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();prev()}
+});
+
+const opts=LV.map(L=>'<option value="'+L.id+'">'+L.name+'</option>').join('');
+$('newL').innerHTML=opts;$('bulkL').innerHTML=opts;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderMine(){
+  $('mine').innerHTML=mine.length?mine.map((m,i)=>'<li><span>'+esc(m.t)+'<small>'+esc((LV.find(L=>L.id===m.l)||LV[0]).name)+'</small></span><button class="btn" data-i="'+i+'">Remove</button></li>').join(''):'<li><span><small>No cards of your own yet.</small></span></li>';
+}
+function changedMine(){save();renderMine();if(pack==='mine'){const p=P();if(!p.q[lvl].length){const i=LV.findIndex((_,j)=>p.q[j].length);lvl=i<0?0:i}build()}else renderChrome()}
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();const t=$('newQ').value.trim().slice(0,200);if(!t)return;
+  if(!mine.some(m=>m.t.toLowerCase()===t.toLowerCase()))mine.push({t,l:$('newL').value});
+  $('newQ').value='';changedMine();
+});
+$('bulk').addEventListener('submit',e=>{
+  e.preventDefault();const l=$('bulkL').value,seen=new Set(mine.map(m=>m.t.toLowerCase()));
+  let added=0,skipped=0;
+  $('bulkT').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(t=>{
+    t=t.slice(0,200);const k=t.toLowerCase();
+    if(seen.has(k)){skipped++;return}seen.add(k);mine.push({t,l});added++;
+  });
+  $('bulkT').value='';changedMine();
+  $('bulkMsg').textContent='Added '+added+' card'+(added===1?'':'s')+' to My cards'+(skipped?', skipped '+skipped+' repeats.':'.');
+});
+let armed=false;
+$('clearMine').addEventListener('click',()=>{
+  if(!armed){armed=true;$('clearMine').textContent='Tap again to confirm';setTimeout(()=>{armed=false;$('clearMine').textContent='Remove all my cards'},3000);return}
+  armed=false;mine=[];$('clearMine').textContent='Remove all my cards';$('bulkMsg').textContent='All your cards were removed.';changedMine();
+});
+$('mine').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){mine.splice(+b.dataset.i,1);changedMine()}});
+
+renderMine();
+if(!allPacks().some(p=>p.id===pack))pack='classic';
+setPack(pack);
+}
+</script>
+</body>
+</html>
